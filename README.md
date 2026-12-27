@@ -3,7 +3,9 @@
 </h1>
 <br/>
 
-<img src="https://raw.githubusercontent.com/GymMed/Outward-Enchantments-Viewer/refs/heads/main/preview/images/Vanilla.png" alt="Vanilla style equipment enchantment descriptions."/>
+<div align="center">
+    <img src="https://raw.githubusercontent.com/GymMed/Outward-Enchantments-Viewer/refs/heads/main/preview/images/Vanilla.png" alt="Vanilla style equipment enchantment descriptions."/>
+</div>
 
 <details>
     <summary align="center">Pictures</summary>
