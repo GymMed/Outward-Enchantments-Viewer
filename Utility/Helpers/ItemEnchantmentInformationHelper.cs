@@ -186,11 +186,11 @@ namespace OutwardEnchantmentsViewer.Utility.Helpers
             }
         }
 
-        public static string GetAdditionalDescriptions(Equipment equipment, Enchantment enchantment, string previousInput = "")
+        public static string GetAdditionalDescriptions(Equipment equipment, Enchantment enchantment, string previousInput = "", bool includeGlobalStatusResistance = true)
         {
             string output = "";
 
-            if (enchantment.GlobalStatusResistance > 0.0f)
+            if (includeGlobalStatusResistance && enchantment.GlobalStatusResistance > 0.0f)
             {
                 output += $"Global Status Resistance {enchantment.GlobalStatusResistance.ToString()} \n";
             }
@@ -502,7 +502,7 @@ namespace OutwardEnchantmentsViewer.Utility.Helpers
                     {
                         baseData = Global.Instance.WeaponBaseStats.GetArmorData(armor.EquipSlot, armor.Class);
             #if DEBUG
-                        SL.Log($"{OutwardEnchantmentsViewer.prefix} ItemDescriptionsManager@BuildDescriptions armor.m_baseData is null!");
+                        SL.Log($"{OutwardEnchantmentsViewer.PREFIX} ItemDescriptionsManager@BuildDescriptions armor.m_baseData is null!");
             #endif
                     }
 
@@ -510,7 +510,7 @@ namespace OutwardEnchantmentsViewer.Utility.Helpers
                     {
                         return BuildDefaultDescriptions(enchantment, equipment);
             #if DEBUG
-                        SL.Log($"{OutwardEnchantmentsViewer.prefix} ItemDescriptionsManager@BuildDescriptions armorBaseData.DamageReduction is null!");
+                        SL.Log($"{OutwardEnchantmentsViewer.PREFIX} ItemDescriptionsManager@BuildDescriptions armorBaseData.DamageReduction is null!");
             #endif
                     }
 
@@ -543,7 +543,7 @@ namespace OutwardEnchantmentsViewer.Utility.Helpers
             }
             catch(Exception ex)
             {
-                SL.Log($"{OutwardEnchantmentsViewer.prefix} ItemDescriptionsManager@BuildDescriptions error: {ex.Message}");
+                SL.Log($"{OutwardEnchantmentsViewer.PREFIX} ItemDescriptionsManager@BuildDescriptions error: {ex.Message}");
                 return "Error";
             }
         }
@@ -580,7 +580,7 @@ namespace OutwardEnchantmentsViewer.Utility.Helpers
             }
             catch(Exception ex)
             {
-                SL.Log($"{OutwardEnchantmentsViewer.prefix} ItemDescriptionsManager@BuildDefaultDescriptions error: {ex.Message}");
+                SL.Log($"{OutwardEnchantmentsViewer.PREFIX} ItemDescriptionsManager@BuildDefaultDescriptions error: {ex.Message}");
                 return "Error";
             }
         }
@@ -839,7 +839,7 @@ namespace OutwardEnchantmentsViewer.Utility.Helpers
 
                 if(damages == null)
                 {
-                    SL.Log($"{OutwardEnchantmentsViewer.prefix} ItemDescriptionsManager@ItemEnchantmentInformationHelper couldn't find matching damage type for shootBlast converstion");
+                    SL.Log($"{OutwardEnchantmentsViewer.PREFIX} ItemDescriptionsManager@ItemEnchantmentInformationHelper couldn't find matching damage type for shootBlast converstion");
                     return "Weapon or it's damages are not found";
                 }
 
@@ -859,7 +859,7 @@ namespace OutwardEnchantmentsViewer.Utility.Helpers
 
                 if(!foundMatch)
                 {
-                    SL.Log($"{OutwardEnchantmentsViewer.prefix} ItemDescriptionsManager@ItemEnchantmentInformationHelper couldn't find matching damage type for shootBlast converstion");
+                    SL.Log($"{OutwardEnchantmentsViewer.PREFIX} ItemDescriptionsManager@ItemEnchantmentInformationHelper couldn't find matching damage type for shootBlast converstion");
                     output += "Physical damage not found!";
                 }
             }
@@ -967,7 +967,7 @@ namespace OutwardEnchantmentsViewer.Utility.Helpers
             AddStatusEffect currentAddStatusEffect = null;
 
             #if DEBUG
-            SL.Log($"{OutwardEnchantmentsViewer.prefix} ItemDescriptionsManager@GetEnchantmentInformation has AddStatusEffect");
+            SL.Log($"{OutwardEnchantmentsViewer.PREFIX} ItemDescriptionsManager@GetEnchantmentInformation has AddStatusEffect");
             #endif
             string growthText = "";
 

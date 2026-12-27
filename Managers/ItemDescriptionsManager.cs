@@ -1,4 +1,5 @@
-﻿using OutwardEnchantmentsViewer.Enchantments;
+﻿using OutwardEnchantmentsViewer.BepInEx.Configs;
+using OutwardEnchantmentsViewer.Enchantments;
 using OutwardEnchantmentsViewer.Utility.Enums;
 using OutwardEnchantmentsViewer.Utility.Helpers;
 using SideLoader;
@@ -53,9 +54,39 @@ namespace OutwardEnchantmentsViewer.Managers
                 .Select(data => data.Data.enchantmentRecipe)
                 .ToList();
 
-            string haveRecipesDescriptions = "";
+            string headerLeftText = haveEnchantments.Count.ToString();
+            if (OutwardEnchantmentsViewer.ConfigSettings.ShowAllAvailableEnchantmentsCountForEquipment.Value)
+            {
+                headerLeftText = $"{headerLeftText}/{availableEnchantments.Count}";
+            }
 
-            if (item is Equipment equipment && OutwardEnchantmentsViewer.ShowEquipmentOwnedEnchantmentsDetailed.Value)
+            ItemDisplayManager.Instance.SetHeaderText(itemDetailsDisplay, "Know Enchantments", headerLeftText);
+            ItemDisplayManager.Instance.ShowDescriptionContainer(itemDetailsDisplay, String.IsNullOrEmpty(item.Description));
+
+            List<EnchantmentRecipe> missingEnchantments = OutwardEnchantmentsViewer.ConfigSettings.ShowMissingEnchantmentsForEquipment.Value
+                ? EnchantmentsHelper.GetMissingEnchantments(availableEnchantments, haveEnchantments)
+                : new List<EnchantmentRecipe>();
+
+            if (OutwardEnchantmentsViewer.ConfigSettings.EquipmentEnchantmentDisplayMode.Value == EquipmentEnchantmentDisplayMode.VanillaStatRows
+                && item is Equipment equipmentForRows)
+            {
+                EquipmentEnchantmentRowsResult rowsResult = EnchantmentStatRowsBuilder.BuildForEquipmentEnchantmentsDetailed(
+                    haveEnchantmentsDetailedDatas,
+                    missingEnchantments,
+                    equipmentForRows,
+                    OutwardEnchantmentsViewer.ConfigSettings.ShowMissingEnchantmentsForEquipment.Value);
+
+                // Vanilla rows mode renders per-enchantment blocks (name + damage rows + details) in order.
+                ItemDisplayManager.Instance.SetDescriptionText(itemDetailsDisplay, string.Empty);
+                ItemDisplayManager.Instance.HideDisabledDescription(itemDetailsDisplay);
+                ItemDisplayManager.Instance.ShowVanillaStatRows(itemDetailsDisplay, rowsResult.Items);
+                return;
+            }
+
+            ItemDisplayManager.Instance.HideVanillaStatRows(itemDetailsDisplay);
+
+            string haveRecipesDescriptions = string.Empty;
+            if (item is Equipment equipment && OutwardEnchantmentsViewer.ConfigSettings.ShowEquipmentOwnedEnchantmentsDetailed.Value)
             {
                 haveRecipesDescriptions = EnchantmentsHelper.GetDetailedEnchantmentsDescriptions(haveEnchantmentsDetailedDatas, equipment);
             }
@@ -65,8 +96,7 @@ namespace OutwardEnchantmentsViewer.Managers
             }
 
             bool startNewLineMissingRecipies = false;
-
-            if(!string.IsNullOrEmpty(haveRecipesDescriptions))
+            if (!string.IsNullOrEmpty(haveRecipesDescriptions))
             {
                 haveRecipesDescriptions = "\n" + haveRecipesDescriptions;
             }
@@ -75,34 +105,16 @@ namespace OutwardEnchantmentsViewer.Managers
                 startNewLineMissingRecipies = true;
             }
 
-            string headerRightText = "Know Enchantments";
-
-            string headerLeftText = haveEnchantments.Count.ToString();
-
-            if(OutwardEnchantmentsViewer.ShowAllAvailableEnchantmentsCountForEquipment.Value)
-            {
-                headerLeftText = $"{headerLeftText}/{availableEnchantments.Count}";
-            }
-
-            ItemDisplayManager.Instance.SetHeaderText(
-                itemDetailsDisplay, 
-                headerRightText,
-                headerLeftText
-            );
-
-            ItemDisplayManager.Instance.ShowDescriptionContainer(itemDetailsDisplay, String.IsNullOrEmpty(item.Description));
             ItemDisplayManager.Instance.SetDescriptionText(itemDetailsDisplay, haveRecipesDescriptions);
 
-            if(!OutwardEnchantmentsViewer.ShowMissingEnchantmentsForEquipment.Value)
+            if (!OutwardEnchantmentsViewer.ConfigSettings.ShowMissingEnchantmentsForEquipment.Value)
             {
                 ItemDisplayManager.Instance.HideDisabledDescription(itemDetailsDisplay);
                 return;
             }
 
-            string missingRecipesDescriptions = startNewLineMissingRecipies ? "\n" : "";
-            List<EnchantmentRecipe> missingEnchantments = EnchantmentsHelper.GetMissingEnchantments(availableEnchantments, haveEnchantments);
-
-            if (item is Equipment equipmentItem && OutwardEnchantmentsViewer.ShowEquipmentUnownedEnchantmentsDetailed.Value)
+            string missingRecipesDescriptions = startNewLineMissingRecipies ? "\n" : string.Empty;
+            if (item is Equipment equipmentItem && OutwardEnchantmentsViewer.ConfigSettings.ShowEquipmentUnownedEnchantmentsDetailed.Value)
             {
                 missingRecipesDescriptions += EnchantmentsHelper.GetDetailedEnchantmentsDescriptions(missingEnchantments, equipmentItem);
             }
@@ -111,7 +123,7 @@ namespace OutwardEnchantmentsViewer.Managers
                 missingRecipesDescriptions += EnchantmentsHelper.GetEnchantmentsDescriptions(missingEnchantments);
             }
 
-            if(missingEnchantments.Count > 0)
+            if (missingEnchantments.Count > 0)
             {
                 ItemDisplayManager.Instance.SetDisabledDescriptionText(itemDetailsDisplay, missingRecipesDescriptions);
                 ItemDisplayManager.Instance.ShowDisabledDescription(itemDetailsDisplay);
@@ -142,7 +154,7 @@ namespace OutwardEnchantmentsViewer.Managers
             }
             catch(Exception e)
             {
-                SL.Log($"{OutwardEnchantmentsViewer.prefix} ItemDescriptionsManager@SetEnchantmentsDescription error: {e.Message}");
+                SL.Log($"{OutwardEnchantmentsViewer.PREFIX} ItemDescriptionsManager@SetEnchantmentsDescription error: {e.Message}");
             }
         }
 
@@ -160,12 +172,12 @@ namespace OutwardEnchantmentsViewer.Managers
                 if (enchantment == null)
                 {
 #if DEBUG
-                    SL.Log($"{OutwardEnchantmentsViewer.prefix} ItemDescriptionsManager@SetEnchantmentsDescription couldn't retrieve enchantment from RecipeID");
+                    SL.Log($"{OutwardEnchantmentsViewer.PREFIX} ItemDescriptionsManager@SetEnchantmentsDescription couldn't retrieve enchantment from RecipeID");
 #endif
                     continue;
                 }
 #if DEBUG
-                SL.Log($"{OutwardEnchantmentsViewer.prefix} ItemDescriptionsManager@SetEnchantmentsDescription got enchantment {enchantment?.Name} RecipeID {currentRecipe.RecipeID} ResultID {currentRecipe.ResultID}");
+                SL.Log($"{OutwardEnchantmentsViewer.PREFIX} ItemDescriptionsManager@SetEnchantmentsDescription got enchantment {enchantment?.Name} RecipeID {currentRecipe.RecipeID} ResultID {currentRecipe.ResultID}");
 #endif
                 EnchantmentInformationData enchantmentData = GetEnchantmentInformation(enchantment, currentRecipe);
                 enchantmentInformations.Add(enchantmentData);
@@ -173,7 +185,7 @@ namespace OutwardEnchantmentsViewer.Managers
                 //output += $"{enchantmentData.EquipmentType}{enchantmentData.DynamicDescription}\n";
             }
 
-            if(OutwardEnchantmentsViewer.ShowInShopEnchantmentWithEquipmentType.Value == true)
+            if(OutwardEnchantmentsViewer.ConfigSettings.ShowEnchantmentEquipmentTypeInShop.Value == true)
             {
                 output += GetEnchantmentDescriptionWithEquipmentType(item, enchantmentInformations);
             }
@@ -216,7 +228,7 @@ namespace OutwardEnchantmentsViewer.Managers
                         equipmentName = "Undetermined Equipment";
                         output += $"{equipmentName}\n{enchantmentInformations[currentRecipe].DynamicDescription}\n";
 #if DEBUG
-                        SL.Log($"{OutwardEnchantmentsViewer.prefix} ItemDescriptionsManager@SetEnchantmentsDescription Unknown Equipment recipes:{item.Recipes.Length}" +
+                        SL.Log($"{OutwardEnchantmentsViewer.PREFIX} ItemDescriptionsManager@SetEnchantmentsDescription Unknown Equipment recipes:{item.Recipes.Length}" +
                         "-" + string.Join("|", equipments));
 #endif
                     }
@@ -242,13 +254,13 @@ namespace OutwardEnchantmentsViewer.Managers
                 parts = itemName.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
 #if DEBUG
-                    SL.Log($"{OutwardEnchantmentsViewer.prefix} ItemDescriptionsManager@GetEquipmentTypesFromEnchantmentItem description itemName: {itemName}");
+                    SL.Log($"{OutwardEnchantmentsViewer.PREFIX} ItemDescriptionsManager@GetEquipmentTypesFromEnchantmentItem description itemName: {itemName}");
                     string combinedParts = "";
                     foreach(string part in parts)
                     {
                         combinedParts += "[" + part + "]";
                     }
-                    SL.Log($"{OutwardEnchantmentsViewer.prefix} ItemDescriptionsManager@GetEquipmentTypesFromEnchantmentItem description parts: {combinedParts}");
+                    SL.Log($"{OutwardEnchantmentsViewer.PREFIX} ItemDescriptionsManager@GetEquipmentTypesFromEnchantmentItem description parts: {combinedParts}");
 #endif
 
                 if(parts.Length > 1)
@@ -314,7 +326,7 @@ namespace OutwardEnchantmentsViewer.Managers
         {
             string enchantmentDescription = GetLocalizedEnchantmentDescription(enchantmentItem);
 #if DEBUG
-                    SL.Log($"{OutwardEnchantmentsViewer.prefix} ItemDescriptionsManager@GetEquipmentsFromEnchantmentItem enchantmentDescription: {enchantmentDescription}");
+                    SL.Log($"{OutwardEnchantmentsViewer.PREFIX} ItemDescriptionsManager@GetEquipmentsFromEnchantmentItem enchantmentDescription: {enchantmentDescription}");
 #endif
 
             var matches = Regex.Matches(enchantmentDescription, @"Equipment:\s*(.*)");
@@ -620,12 +632,12 @@ namespace OutwardEnchantmentsViewer.Managers
                 if (enchantmentDescription == null)
                 {
                     #if DEBUG
-                    SL.Log($"{OutwardEnchantmentsViewer.prefix} ItemDescriptionsManager@GetEnchantmentInformation recipe id: {recipe.RecipeID} couldn't retrieve description!");
+                    SL.Log($"{OutwardEnchantmentsViewer.PREFIX} ItemDescriptionsManager@GetEnchantmentInformation recipe id: {recipe.RecipeID} couldn't retrieve description!");
                     #endif
                     return GetDynamicEnchantmentInformationSection(enchantment, recipe);
                 }
                 #if DEBUG
-                SL.Log($"{OutwardEnchantmentsViewer.prefix} ItemDescriptionsManager@GetEnchantmentInformation recipe id: {recipe.RecipeID} retrieved description: {enchantmentDescription.description}!");
+                SL.Log($"{OutwardEnchantmentsViewer.PREFIX} ItemDescriptionsManager@GetEnchantmentInformation recipe id: {recipe.RecipeID} retrieved description: {enchantmentDescription.description}!");
                 #endif
 
                 if (enchantmentDescription.overwrite)
@@ -635,7 +647,7 @@ namespace OutwardEnchantmentsViewer.Managers
             }
             catch (Exception ex) 
             {
-                SL.Log($"{OutwardEnchantmentsViewer.prefix} ItemDescriptionsManager@GetEnchantmentInformation error: {ex.Message}");
+                SL.Log($"{OutwardEnchantmentsViewer.PREFIX} ItemDescriptionsManager@GetEnchantmentInformation error: {ex.Message}");
                 return new EnchantmentInformationData("Error", "");
             }
         }

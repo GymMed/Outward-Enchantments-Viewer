@@ -389,7 +389,7 @@ namespace OutwardEnchantmentsViewer.Utility.Helpers
             AddStatusEffect currentAddStatusEffect = null;
 
             #if DEBUG
-            SL.Log($"{OutwardEnchantmentsViewer.prefix} ItemDescriptionsManager@GetEnchantmentInformation has AddStatusEffect");
+            SL.Log($"{OutwardEnchantmentsViewer.PREFIX} ItemDescriptionsManager@GetEnchantmentInformation has AddStatusEffect");
             #endif
             string growthText = "";
 

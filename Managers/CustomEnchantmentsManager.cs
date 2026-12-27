@@ -42,7 +42,7 @@ namespace OutwardEnchantmentsViewer.Managers
         public EnchantmentDescription TryGetDescription(int RecipeID)
         {
             #if DEBUG
-            SL.Log($"{OutwardEnchantmentsViewer.prefix} CustomEnchantmentsManager@TryGetDescription Tried to get enchantment with id: {RecipeID}!");
+            SL.Log($"{OutwardEnchantmentsViewer.PREFIX} CustomEnchantmentsManager@TryGetDescription Tried to get enchantment with id: {RecipeID}!");
             #endif
             if(EnchantmentsDictionary == null)
             {
@@ -71,7 +71,7 @@ namespace OutwardEnchantmentsViewer.Managers
                 if (container == null || container.enchantments == null || container.enchantments.Count < 1)
                 {
                     #if DEBUG
-                    SL.Log($"{OutwardEnchantmentsViewer.prefix} CustomEnchantmentsManager@LoadEnchantmentDictionaryFromXML couldn't open enchantments Xml file!");
+                    SL.Log($"{OutwardEnchantmentsViewer.PREFIX} CustomEnchantmentsManager@LoadEnchantmentDictionaryFromXML couldn't open enchantments Xml file!");
                     #endif
                     return;
                 }
@@ -79,11 +79,11 @@ namespace OutwardEnchantmentsViewer.Managers
                 Dictionary<int, EnchantmentDescription> finalData = container.ToDictionary();
 
                 EnchantmentsDictionary = finalData;
-                SL.Log($"{OutwardEnchantmentsViewer.prefix} Successfully loaded xml: {filePath} for enchantment descriptions!");
+                SL.Log($"{OutwardEnchantmentsViewer.PREFIX} Successfully loaded xml: {filePath} for enchantment descriptions!");
             }
             catch(Exception ex)
             {
-                SL.Log($"{OutwardEnchantmentsViewer.prefix} CustomEnchantmentsManager@LoadEnchantmentDictionaryFromXml error:{ex.Message}!");
+                SL.Log($"{OutwardEnchantmentsViewer.PREFIX} CustomEnchantmentsManager@LoadEnchantmentDictionaryFromXml error:{ex.Message}!");
             }
         }
     }

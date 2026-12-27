@@ -93,6 +93,16 @@ namespace OutwardEnchantmentsViewer.Managers
             GetItemDisplaySection(itemDetailsDisplay).SetHeaderText(leftText, rightText);
         }
 
+        public void ShowVanillaStatRows(ItemDetailsDisplay itemDetailsDisplay, System.Collections.Generic.IReadOnlyList<UI.Stats.EnchantmentDisplayItem> items)
+        {
+            GetItemDisplaySection(itemDetailsDisplay).ShowVanillaStatRows(items);
+        }
+
+        public void HideVanillaStatRows(ItemDetailsDisplay itemDetailsDisplay)
+        {
+            GetItemDisplaySection(itemDetailsDisplay).HideVanillaStatRows();
+        }
+
         public ItemDisplaySection GetItemDisplaySection(ItemDetailsDisplay itemDetailsDisplay)
         {
             DictionaryDisplaySections.TryGetValue(itemDetailsDisplay, out ItemDisplaySection itemSectionUI);

@@ -173,7 +173,7 @@ namespace OutwardEnchantmentsViewer.Utility.Helpers
                     if (enchantmentRecipe.GetHasMatchingEquipment(item))
                     {
                         #if DEBUG
-                        SL.Log($"{OutwardEnchantmentsViewer.prefix} equiment {item.Name} can be enchanted with {enchantmentRecipe.name} and {enchantmentRecipeItem.Name}, {enchantmentRecipeItem.name}");
+                        SL.Log($"{OutwardEnchantmentsViewer.PREFIX} equiment {item.Name} can be enchanted with {enchantmentRecipe.name} and {enchantmentRecipeItem.Name}, {enchantmentRecipeItem.name}");
                         #endif
                         if (haveEnchantments.TryGetValue(enchantmentRecipe.RecipeID, out var existing))
                         {
@@ -205,7 +205,7 @@ namespace OutwardEnchantmentsViewer.Utility.Helpers
                     if (enchantmentRecipe.GetHasMatchingEquipment(item))
                     {
                         #if DEBUG
-                        SL.Log($"{OutwardEnchantmentsViewer.prefix} equiment {item.Name} can be enchanted with {enchantmentRecipe.name} and {enchantmentRecipeItem.Name}, {enchantmentRecipeItem.name}");
+                        SL.Log($"{OutwardEnchantmentsViewer.PREFIX} equiment {item.Name} can be enchanted with {enchantmentRecipe.name} and {enchantmentRecipeItem.Name}, {enchantmentRecipeItem.name}");
                         #endif
                         haveEnchantments.Add(enchantmentRecipeItem);
                     }
@@ -225,7 +225,7 @@ namespace OutwardEnchantmentsViewer.Utility.Helpers
                 if (enchantmentRecipe.GetHasMatchingEquipment(item))
                 {
                     #if DEBUG
-                    SL.Log($"{OutwardEnchantmentsViewer.prefix} ItemDescriptionsManager@SetEquipmentsEnchantmentsDescription equiment {item.Name} can be enchanted with {enchantmentRecipe.name}");
+                    SL.Log($"{OutwardEnchantmentsViewer.PREFIX} ItemDescriptionsManager@SetEquipmentsEnchantmentsDescription equiment {item.Name} can be enchanted with {enchantmentRecipe.name}");
                     #endif
                     availableEnchantments.Add(enchantmentRecipe);
                 }
@@ -328,40 +328,5 @@ namespace OutwardEnchantmentsViewer.Utility.Helpers
             return output;
         }
 
-        // Fixes Game Developers Bug 
-        public static void FixFilterRecipe()
-        {
-            Item filter = ResourcesPrefabManager.Instance.GetItemPrefab("5800047");
-
-            if (filter == null)
-                return;
-
-            #if DEBUG
-            SL.Log($"{OutwardEnchantmentsViewer.prefix} EnchantmentsHelper@FixFilterRecipe got item Filter!");
-            #endif
-
-            EnchantmentRecipeItem filterRecipeItem = filter as EnchantmentRecipeItem;
-            if(!filterRecipeItem)
-            {
-                return;
-            }
-
-            EnchantmentRecipe[] filterRecipes = filterRecipeItem.Recipes;
-            EnchantmentRecipe filterArmor = RecipeManager.Instance.GetEnchantmentRecipeForID(52);
-            EnchantmentRecipe filterHelmet = RecipeManager.Instance.GetEnchantmentRecipeForID(53);
-            EnchantmentRecipe filterBoots = RecipeManager.Instance.GetEnchantmentRecipeForID(54);
-
-            if(filterArmor == null || filterHelmet == null || filterBoots == null)
-            {
-                return;
-            }
-
-            EnchantmentRecipe[] filterSet = new EnchantmentRecipe[] { filterArmor, filterHelmet, filterBoots };
-            filterRecipeItem.Recipes = filterSet;
-
-            #if DEBUG
-            SL.Log($"{OutwardEnchantmentsViewer.prefix} EnchantmentsHelper@FixFilterRecipe fixed item Filter!");
-            #endif
-        }
     }
 }
