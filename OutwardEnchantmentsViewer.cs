@@ -15,7 +15,7 @@ namespace OutwardEnchantmentsViewer
     {
         public const string GUID = "gymmed.outward_enchantments_viewer";
         public const string NAME = "Outward Enchantments Viewer";
-        public const string VERSION = "2.0.0";
+        public const string VERSION = "2.0.1";
         public const string EVENT_BUS_ALL_GUID = GUID + "_*";
         public const string PREFIX = "[GymMed-Enchantments-Viewer]";
 
